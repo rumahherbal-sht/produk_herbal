@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jamu Herbal Alami - Official Store</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.8.0/firebase-storage-compat.js"></script>
+    <style>
+        .hidden-click-area { cursor: pointer; }
+        .admin-button-appear { animation: slideIn 0.5s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .product-card { transition: all 0.3s; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); }
+        .whatsapp-float {
+            position: fixed; bottom: 20px; left: 20px; background: #25D366; color: white;
+            width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center;
+            justify-content: center; box-shadow: 0 4px 10px rgba(0,0,0,0.2); z-index: 50;
+            cursor: pointer; transition: all 0.3s; font-size: 30px;
+        }
+        .whatsapp-float:hover { transform: scale(1.1); background: #128C7E; }
+        .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: white; border-radius: 12px; max-width: 500px; width: 90%; max-height: 90vh; overflow-y: auto; margin: 20px; padding: 24px; }
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(0,0,0,0.1); border-radius: 50%; border-top-color: #09f; animation: spin 1s ease-in-out infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .toast {
+            position: fixed; bottom: 20px; right: 20px; background: #333; color: white;
+            padding: 12px 24px; border-radius: 8px; z-index: 2000; animation: slideInRight 0.3s;
+        }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+    <!-- FIREBASE CONFIG -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyD1xADf6KbttaSRl3bYuKEMUrQ4SJmTtH4",
+            authDomain: "jamu-herbal-alami.firebaseapp.com",
+            databaseURL: "https://jamu-herbal-alami-default-rtdb.asia-southeast1.firebasedatabase.app",
+            projectId: "jamu-herbal-alami",
+            storageBucket: "jamu-herbal-alami.firebasestorage.app",
+            messagingSenderId: "770031966685",
+            appId: "1:770031966685:web:dc20683776e310c0b0fe34"
+        };
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.database();
+        const storage = firebase.storage();
+        const OWNER_WA = "6285187980564";
+        
+        // Anti spam: tracking IP via session
+        let userSession = localStorage.getItem('sessionId') || 'session_' + Date.now() + '_' + Math.random().toString(36).substring(2);
+        localStorage.setItem('sessionId', userSession);
+    </script>
+
+    <!-- WHATSAPP FLOAT -->
+    <a href="https://wa.me/6285187980564" class="whatsapp-float" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <!-- NAVBAR -->
+    <nav class="bg-green-600 text-white p-4 sticky top-0 z-40 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <i class="fas fa-leaf"></i> Jamu Herbal Alami
+            </h1>
+            <div class="hidden md:flex space-x-6">
+                <a href="#produk" class="hover:text-green-200">Produk</a>
+                <a href="#testimoni" class="hover:text-green-200">Testimoni</a>
+                <a href="#kontak" class="hover:text-green-200">Kontak</a>
+            </div>
+            <span id="totalTerjual" class="bg-yellow-500 text-black px-3 py-1 rounded-full text-sm font-bold">
+                <i class="fas fa-chart-line mr-1"></i>0 Terjual
+            </span>
+        </div>
+    </nav>
+
+    <!-- HERO + HIDDEN CLICK AREA -->
+    <section class="bg-gradient-to-r from-green-500 to-green-700 text-white py-16 text-center relative">
+        <div class="container mx-auto">
+            <h2 class="text-4xl font-bold mb-4">Herbal Alami Untuk Kesehatan</h2>
+            <p class="text-xl">100% Alami - Tradisional - Berkhasiat</p>
+            <p class="mt-4 text-sm opacity-75">📦 Gratis Ongkir • 💳 Bayar di Tempat • 🌿 Terpercaya</p>
+        </div>
+        <!-- KLIK 5x DISINI (POJOK KANAN BAWAH) -->
+        <div class="hidden-click-area absolute bottom-4 right-4 w-20 h-20 opacity-0 hover:opacity-20 bg-black rounded-full" id="hiddenClickArea"></div>
+    </section>
+
+    <!-- PRODUK SECTION -->
+    <section id="produk" class="container mx-auto px-4 py-12">
+        <h2 class="text-3xl font-bold text-center mb-4">🌿 Produk Kami</h2>
+        <p class="text-center text-gray-600 mb-8">Herbal pilihan untuk kesehatan keluarga</p>
+        <div id="produkList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
+    </section>
+
+    <!-- TESTIMONI SECTION -->
+    <section id="testimoni" class="bg-gray-100 py-12">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-center mb-4">⭐ Testimoni Pembeli</h2>
+            <p class="text-center text-gray-600 mb-8">Apa kata mereka yang sudah merasakan khasiatnya</p>
+            <div id="testimoniList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </section>
+
+    <!-- KONTAK SECTION -->
+    <section id="kontak" class="container mx-auto px-4 py-12 text-center">
+        <h2 class="text-3xl font-bold mb-4">📞 Hubungi Kami</h2>
+        <p class="text-gray-600 mb-6">Senin - Sabtu (08.00 - 20.00 WIB)</p>
+        <p class="text-3xl text-green-600 font-bold mb-4" id="nomorKontak">0851-8798-0564</p>
+        <a href="https://wa.me/6285187980564" class="bg-green-500 text-white px-8 py-3 rounded-lg inline-block hover:bg-green-600 transition text-lg font-semibold" target="_blank">
+            <i class="fab fa-whatsapp mr-2"></i>Chat WhatsApp
+        </a>
+        <div class="mt-4">
+            <button onclick="bukaCekPesananModal()" class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600 transition">
+                <i class="fas fa-search mr-2"></i>Cek Status Pesanan
+            </button>
+        </div>
+    </section>
+
+    <!-- MODAL ORDER (ISI DETAIL) -->
+    <div id="orderModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">📋 Detail Pemesanan</h3>
+                <button onclick="tutupOrderModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div id="orderProductInfo" class="mb-4 p-3 bg-green-50 rounded-lg"></div>
+            <form id="orderForm" onsubmit="submitOrder(event)">
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Nama Lengkap <span class="text-red-500">*</span></label>
+                    <input type="text" id="orderNama" required class="w-full border rounded-lg p-2" placeholder="Masukkan nama lengkap">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Nomor WhatsApp <span class="text-red-500">*</span></label>
+                    <input type="tel" id="orderWA" required class="w-full border rounded-lg p-2" placeholder="08123456789">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Alamat Lengkap <span class="text-red-500">*</span></label>
+                    <textarea id="orderAlamat" required rows="3" class="w-full border rounded-lg p-2" placeholder="Masukkan alamat lengkap"></textarea>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-gray-700 mb-2">Jumlah <span class="text-red-500">*</span></label>
+                    <input type="number" id="orderQty" min="1" value="1" required class="w-full border rounded-lg p-2">
+                </div>
+                <div class="mb-4 p-3 bg-gray-50 rounded-lg">
+                    <p class="font-semibold">Total: <span id="orderTotal" class="text-green-600">Rp 0</span></p>
+                </div>
+                
+                <!-- Anti spam: hidden field -->
+                <input type="hidden" id="orderSession" value="">
+                <input type="hidden" id="orderProdukId">
+                <input type="hidden" id="orderProdukHarga">
+                
+                <div class="flex gap-2">
+                    <button type="button" onclick="tutupOrderModal()" class="flex-1 bg-gray-300 text-gray-700 py-2 rounded-lg hover:bg-gray-400">Batal</button>
+                    <button type="submit" class="flex-1 bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 font-semibold">
+                        <i class="fab fa-whatsapp mr-1"></i>Konfirmasi Order
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL CEK PESANAN -->
+    <div id="cekPesananModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">🔍 Cek Status Pesanan</h3>
+                <button onclick="tutupCekPesananModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 mb-2">Masukkan ID Pesanan</label>
+                <input type="text" id="cekIdPesanan" class="w-full border rounded-lg p-2" placeholder="Contoh: INV-12345678">
+            </div>
+            <button onclick="cekPesanan()" class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 font-semibold">
+                <i class="fas fa-search mr-1"></i>Cek Sekarang
+            </button>
+            <div id="cekPesananResult" class="mt-4 p-3 rounded-lg hidden"></div>
+        </div>
+    </div>
+
+    <!-- MODAL REVIEW (KASIH ULASAN) -->
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">⭐ Kasih Ulasan</h3>
+                <button onclick="tutupReviewModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div id="reviewProductInfo" class="mb-4 p-3 bg-gray-50 rounded-lg"></div>
+            <div class="mb-4">
+                <label class="block text-gray-700 mb-2">Rating</label>
+                <div class="flex space-x-2 text-3xl" id="ratingStars">
+                    <i class="fa-regular fa-star cursor-pointer hover:text-yellow-400" data-rating="1"></i>
+                    <i class="fa-regular fa-star cursor-pointer hover:text-yellow-400" data-rating="2"></i>
+                    <i class="fa-regular fa-star cursor-pointer hover:text-yellow-400" data-rating="3"></i>
+                    <i class="fa-regular fa-star cursor-pointer hover:text-yellow-400" data-rating="4"></i>
+                    <i class="fa-regular fa-star cursor-pointer hover:text-yellow-400" data-rating="5"></i>
+                </div>
+                <input type="hidden" id="reviewRating" value="0">
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 mb-2">Ulasan</label>
+                <textarea id="reviewText" rows="4" class="w-full border rounded-lg p-2" placeholder="Tulis pengalaman kamu..."></textarea>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 mb-2">Foto (opsional)</label>
+                <input type="file" id="reviewPhoto" accept="image/*" class="w-full">
+            </div>
+            <input type="hidden" id="reviewOrderId">
+            <input type="hidden" id="reviewProductId">
+            <input type="hidden" id="reviewProductName">
+            <button onclick="submitReview()" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 font-semibold">Kirim Ulasan</button>
+        </div>
+    </div>
+
+    <!-- ADMIN LOGIN MODAL -->
+    <div id="adminLoginModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold">🔐 Admin Login</h3>
+                <button onclick="tutupLoginModal()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            <div class="mb-4">
+                <label class="block text-gray-700 mb-2">Password Admin</label>
+                <input type="password" id="adminPassword" class="w-full border rounded-lg p-2" placeholder="••••••••">
+            </div>
+            <button onclick="cekPassword()" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700">Login</button>
+            <p id="passwordError" class="text-red-500 text-sm mt-2 hidden">❌ Password salah!</p>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL MODAL -->
+    <div id="adminPanelModal" class="modal" style="align-items: flex-start;">
+        <div class="modal-content max-w-4xl">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-2xl font-bold">⚙️ Admin Panel</h2>
+                <button onclick="tutupAdminPanel()" class="text-gray-500 hover:text-gray-700 text-2xl">&times;</button>
+            </div>
+            
+            <!-- STATS -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+                <div class="bg-blue-50 p-4 rounded-lg text-center"><p class="text-2xl font-bold text-blue-600" id="statProduk">0</p><p class="text-sm">Produk</p></div>
+                <div class="bg-green-50 p-4 rounded-lg text-center"><p class="text-2xl font-bold text-green-600" id="statPesanan">0</p><p class="text-sm">Pesanan</p></div>
+                <div class="bg-yellow-50 p-4 rounded-lg text-center"><p class="text-2xl font-bold text-yellow-600" id="statTerjual">0</p><p class="text-sm">Terjual</p></div>
+                <div class="bg-purple-50 p-4 rounded-lg text-center"><p class="text-2xl font-bold text-purple-600" id="statTestimoni">0</p><p class="text-sm">Testimoni</p></div>
+            </div>
+            
+            <!-- TABS -->
+            <div class="flex flex-wrap border-b mb-4 gap-2">
+                <button onclick="switchTab('produk')" class="tab-btn px-4 py-2 text-green-600 border-b-2 border-green-600" data-tab="produk"><i class="fas fa-box mr-1"></i>Produk</button>
+                <button onclick="switchTab('pesanan')" class="tab-btn px-4 py-2 text-gray-500" data-tab="pesanan"><i class="fas fa-shopping-cart mr-1"></i>Pesanan</button>
+                <button onclick="switchTab('testimoni')" class="tab-btn px-4 py-2 text-gray-500" data-tab="testimoni"><i class="fas fa-star mr-1"></i>Testimoni</button>
+                <button onclick="switchTab('kontak')" class="tab-btn px-4 py-2 text-gray-500" data-tab="kontak"><i class="fas fa-phone mr-1"></i>Kontak</button>
+            </div>
+            
+            <!-- TAB PRODUK -->
+            <div id="tabProduk" class="tab-content">
+                <button onclick="tambahProduk()" class="bg-green-600 text-white px-4 py-2 rounded-lg mb-4"><i class="fas fa-plus mr-2"></i>Tambah Produk</button>
+                <div id="adminProdukList" class="space-y-2 max-h-60 overflow-y-auto"></div>
+            </div>
+            
+            <!-- TAB PESANAN -->
+            <div id="tabPesanan" class="tab-content hidden">
+                <div class="mb-4 flex gap-2">
+                    <select id="filterStatus" class="border rounded-lg p-2" onchange="filterPesanan()">
+                        <option value="all">Semua Status</option>
+                        <option value="pending">⏳ Pending</option>
+                        <option value="proses">⚙️ Diproses</option>
+                        <option value="dikirim">📦 Dikirim</option>
+                        <option value="selesai">✅ Selesai</option>
+                        <option value="ditolak">❌ Ditolak</option>
+                    </select>
+                </div>
+                <div id="adminPesananList" class="space-y-3 max-h-96 overflow-y-auto"></div>
+            </div>
+            
+            <!-- TAB TESTIMONI -->
+            <div id="tabTestimoni" class="tab-content hidden">
+                <div id="adminTestimoniList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+            </div>
+            
+            <!-- TAB KONTAK -->
+            <div id="tabKontak" class="tab-content hidden">
+                <label class="block mb-2 font-semibold">Nomor WhatsApp</label>
+                <input type="text" id="editNomor" class="w-full border p-2 rounded-lg mb-4" value="0851-8798-0564">
+                <button onclick="simpanPengaturan()" class="bg-green-600 text-white px-4 py-2 rounded-lg"><i class="fas fa-save mr-2"></i>Simpan</button>
+            </div>
+            
+            <!-- LOGOUT -->
+            <div class="mt-4 pt-4 border-t">
+                <button onclick="logoutAdmin()" class="bg-red-500 text-white px-4 py-2 rounded-lg"><i class="fas fa-sign-out-alt mr-2"></i>Logout</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- HIDDEN ADMIN BUTTON -->
+    <div id="hiddenAdminButton" class="fixed bottom-6 right-6 hidden z-50 admin-button-appear">
+        <button onclick="bukaLoginModal()" class="bg-black text-white px-4 py-2 rounded-lg shadow-lg flex items-center gap-2 hover:bg-gray-800">
+            <i class="fas fa-lock"></i> Admin Panel
+        </button>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- FOOTER -->
+    <footer class="bg-gray-800 text-white py-8 mt-8">
+        <div class="container mx-auto text-center">
+            <p>&copy; 2024 Jamu Herbal Alami</p>
+            <p class="text-sm text-gray-400 mt-2">🌿 100% Alami dan Tradisional 🌿</p>
+        </div>
+    </footer>
+
+    <script>
+        // ========== KONFIGURASI ==========
+        const ADMIN_PASSWORD = "jamu123";
+        let clickCount = 0;
+        const CLICKS_NEEDED = 5;
+        let currentRating = 0;
+        let currentProductForOrder = null;
+
+        // ========== UTILITY ==========
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type === 'success' ? 'bg-green-600' : 'bg-red-600'}`;
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3000);
+        }
+
+        // ========== HIDDEN CLICK ==========
+        document.getElementById('hiddenClickArea').addEventListener('click', function() {
+            clickCount++;
+            if(clickCount >= CLICKS_NEEDED) {
+                document.getElementById('hiddenAdminButton').classList.remove('hidden');
+                clickCount = 0;
+                showToast('🔓 Admin panel tersedia!', 'success');
+            }
+        });
+
+        // ========== MODAL FUNCTIONS ==========
+        function bukaOrderModal(produkId) {
+            db.ref('produk/' + produkId).once('value', (snapshot) => {
+                const p = snapshot.val();
+                currentProductForOrder = { id: produkId, ...p };
+                document.getElementById('orderProductInfo').innerHTML = `
+                    <p class="font-semibold">${p.nama}</p>
+                    <p class="text-sm text-gray-600">Harga: Rp ${Number(p.harga).toLocaleString()}</p>
+                `;
+                document.getElementById('orderProdukId').value = produkId;
+                document.getElementById('orderProdukHarga').value = p.harga;
+                document.getElementById('orderSession').value = userSession;
+                document.getElementById('orderQty').value = 1;
+                document.getElementById('orderTotal').textContent = `Rp ${p.harga.toLocaleString()}`;
+                document.getElementById('orderModal').style.display = 'flex';
+            });
+        }
+
+        function tutupOrderModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        document.getElementById('orderQty').addEventListener('input', function() {
+            const harga = parseInt(document.getElementById('orderProdukHarga').value);
+            const qty = parseInt(this.value) || 1;
+            document.getElementById('orderTotal').textContent = `Rp ${(harga * qty).toLocaleString()}`;
+        });
+
+        function bukaCekPesananModal() {
+            document.getElementById('cekPesananModal').style.display = 'flex';
+            document.getElementById('cekIdPesanan').value = '';
+            document.getElementById('cekPesananResult').classList.add('hidden');
+        }
+
+        function tutupCekPesananModal() {
+            document.getElementById('cekPesananModal').style.display = 'none';
+        }
+
+        function bukaReviewModal(orderId, produkId, produkNama) {
+            document.getElementById('reviewOrderId').value = orderId;
+            document.getElementById('reviewProductId').value = produkId;
+            document.getElementById('reviewProductName').value = produkNama;
+            document.getElementById('reviewProductInfo').innerHTML = `
+                <p class="font-semibold">${produkNama}</p>
+                <p class="text-sm text-gray-600">ID Pesanan: ${orderId}</p>
+            `;
+            document.getElementById('reviewRating').value = '0';
+            document.getElementById('reviewText').value = '';
+            document.getElementById('reviewPhoto').value = '';
+            document.querySelectorAll('#ratingStars i').forEach(s => {
+                s.classList.remove('fa-solid', 'text-yellow-400');
+                s.classList.add('fa-regular');
+            });
+            currentRating = 0;
+            document.getElementById('reviewModal').style.display = 'flex';
+        }
+
+        function tutupReviewModal() {
+            document.getElementById('reviewModal').style.display = 'none';
+        }
+
+        // ========== RATING STARS ==========
+        document.querySelectorAll('#ratingStars i').forEach(star => {
+            star.addEventListener('click', function() {
+                const rating = parseInt(this.dataset.rating);
+                currentRating = rating;
+                document.getElementById('reviewRating').value = rating;
+                document.querySelectorAll('#ratingStars i').forEach((s, i) => {
+                    if(i < rating) {
+                        s.classList.remove('fa-regular');
+                        s.classList.add('fa-solid', 'text-yellow-400');
+                    } else {
+                        s.classList.remove('fa-solid', 'text-yellow-400');
+                        s.classList.add('fa-regular');
+                    }
+                });
+            });
+        });
+
+        // ========== SUBMIT ORDER ==========
+        function submitOrder(event) {
+            event.preventDefault();
+            
+            const produkId = document.getElementById('orderProdukId').value;
+            const nama = document.getElementById('orderNama').value.trim();
+            const wa = document.getElementById('orderWA').value.trim();
+            const alamat = document.getElementById('orderAlamat').value.trim();
+            const qty = parseInt(document.getElementById('orderQty').value);
+            const session = document.getElementById('orderSession').value;
+            
+            if(!nama || !wa || !alamat) {
+                showToast('Semua field harus diisi!', 'error');
+                return;
+            }
+            
+            // Validasi nomor WA (minimal 10 digit)
+            if(wa.replace(/[^0-9]/g, '').length < 10) {
+                showToast('Nomor WhatsApp tidak valid!', 'error');
+                return;
+            }
+            
+            db.ref('produk/' + produkId).once('value', (snapshot) => {
+                const produk = snapshot.val();
+                const kodePesanan = 'INV-' + Date.now().toString().slice(-8) + '-' + Math.random().toString(36).substring(2, 6).toUpperCase();
+                
+                // Cek anti spam: cek apakah session ini sudah order dalam 5 menit terakhir
+                db.ref('pesanan').orderByChild('session').equalTo(session).once('value', (snap) => {
+                    let recentOrder = false;
+                    const now = Date.now();
+                    snap.forEach(child => {
+                        if(now - child.val().waktu < 5 * 60 * 1000) { // 5 menit
+                            recentOrder = true;
+                        }
+                    });
+                    
+                    if(recentOrder) {
+                        showToast('Anda sudah melakukan order baru-baru ini. Tunggu 5 menit!', 'error');
+                        return;
+                    }
+                    
+                    // Simpan pesanan
+                    db.ref('pesanan').push({
+                        kode: kodePesanan,
+                        produkId: produkId,
+                        produkNama: produk.nama,
+                        produkHarga: produk.harga,
+                        nama: nama,
+                        wa: wa,
+                        alamat: alamat,
+                        jumlah: qty,
+                        total: produk.harga * qty,
+                        status: 'pending',
+                        waktu: Date.now(),
+                        session: session,
+                        dapatUlasan: false
+                    }).then(() => {
+                        showToast(`✅ Pesanan berhasil! ID: ${kodePesanan}`, 'success');
+                        tutupOrderModal();
+                        
+                        // Kirim notifikasi ke WA admin (opsional)
+                        const pesanWA = `🆕 PESANAN BARU!\nID: ${kodePesanan}\nNama: ${nama}\nProduk: ${produk.nama} x${qty}\nTotal: Rp ${(produk.harga * qty).toLocaleString()}\nCek di panel admin.`;
+                        window.open(`https://wa.me/${OWNER_WA}?text=${encodeURIComponent(pesanWA)}`, '_blank');
+                    });
+                });
+            });
+        }
+
+        // ========== CEK PESANAN ==========
+        function cekPesanan() {
+            const idPesanan = document.getElementById('cekIdPesanan').value.trim();
+            if(!idPesanan) {
+                showToast('Masukkan ID pesanan!', 'error');
+                return;
+            }
+            
+            db.ref('pesanan').orderByChild('kode').equalTo(idPesanan).once('value', (snapshot) => {
+                const data = snapshot.val();
+                const resultDiv = document.getElementById('cekPesananResult');
+                
+                if(!data) {
+                    resultDiv.innerHTML = '<p class="text-red-600">❌ ID Pesanan tidak ditemukan!</p>';
+                    resultDiv.classList.remove('hidden');
+                    return;
+                }
+                
+                Object.keys(data).forEach(key => {
+                    const p = data[key];
+                    const statusMap = {
+                        'pending': { text: '⏳ Menunggu Konfirmasi', color: 'text-yellow-600', bg: 'bg-yellow-50' },
+                        'proses': { text: '⚙️ Sedang Diproses', color: 'text-blue-600', bg: 'bg-blue-50' },
+                        'dikirim': { text: '📦 Sedang Dikirim', color: 'text-purple-600', bg: 'bg-purple-50' },
+                        'selesai': { text: '✅ Selesai', color: 'text-green-600', bg: 'bg-green-50' },
+                        'ditolak': { text: '❌ Ditolak', color: 'text-red-600', bg: 'bg-red-50' }
+                    };
+                    const status = statusMap[p.status] || { text: p.status, color: 'text-gray-600', bg: 'bg-gray-50' };
+                    
+                    let html = `
+                        <div class="${status.bg} p-4 rounded-lg">
+                            <p class="font-semibold">${p.kode}</p>
+                            <p class="text-sm">${p.produkNama} x${p.jumlah}</p>
+                            <p class="text-sm">Total: Rp ${p.total.toLocaleString()}</p>
+                            <p class="text-sm mt-2 ${status.color} font-semibold">${status.text}</p>
+                    `;
+                    
+                    if(p.status === 'selesai' && !p.dapatUlasan) {
+                        html += `<button onclick="bukaReviewModal('${key}', '${p.produkId}', '${p.produkNama}')" class="mt-3 bg-blue-500 text-white px-4 py-2 rounded-lg text-sm hover:bg-blue-600">
+                            <i class="fas fa-star mr-1"></i>Kasih Ulasan
+                        </button>`;
+                    } else if(p.status === 'selesai' && p.dapatUlasan) {
+                        html += `<p class="text-green-600 text-sm mt-2"><i class="fas fa-check-circle"></i> Terima kasih sudah memberi ulasan</p>`;
+                    }
+                    
+                    html += '</div>';
+                    resultDiv.innerHTML = html;
+                    resultDiv.classList.remove('hidden');
+                });
+            });
+        }
+
+        // ========== SUBMIT REVIEW ==========
+        function submitReview() {
+            const orderId = document.getElementById('reviewOrderId').value;
+            const produkId = document.getElementById('reviewProductId').value;
+            const produkNama = document.getElementById('reviewProductName').value;
+            const rating = document.getElementById('reviewRating').value;
+            const ulasan = document.getElementById('reviewText').value.trim();
+            
+            if(rating === '0') {
+                showToast('Pilih rating dulu!', 'error');
+                return;
+            }
+            
+            if(!ulasan) {
+                showToast('Tulis ulasan dulu!', 'error');
+                return;
+            }
+            
+            db.ref('pesanan/' + orderId).once('value', (snapshot) => {
+                const pesanan = snapshot.val();
+                
+                if(pesanan.dapatUlasan) {
+                    showToast('Pesanan ini sudah pernah diulas!', 'error');
+                    tutupReviewModal();
+                    return;
+                }
+                
+                if(pesanan.status !== 'selesai') {
+                    showToast('Pesanan harus selesai dulu untuk kasih ulasan!', 'error');
+                    tutupReviewModal();
+                    return;
+                }
+                
+                const photo = document.getElementById('reviewPhoto').files[0];
+                
+                if(photo) {
+                    const storageRef = storage.ref('testimoni/' + Date.now() + '_' + photo.name);
+                    storageRef.put(photo).then(() => {
+                        storageRef.getDownloadURL().then(url => {
+                            saveReview(orderId, produkId, produkNama, rating, ulasan, url, pesanan);
+                        });
+                    });
+                } else {
+                    saveReview(orderId, produkId, produkNama, rating, ulasan, null, pesanan);
+                }
+            });
+        }
+
+                function saveReview(orderId, produkId, produkNama, rating, ulasan, fotoUrl, pesanan) {
+            // Simpan testimoni
+            const reviewRef = db.ref('testimoni').push({
+                produkId: produkId,
+                produk: produkNama,
+                nama: pesanan.nama,
+                wa: pesanan.wa,
+                rating: parseInt(rating),
+                ulasan: ulasan,
+                foto: fotoUrl,
+                waktu: Date.now(),
+                orderId: orderId
+            });
+
+            // Update flag dapatUlasan di pesanan
+            db.ref('pesanan/' + orderId).update({
+                dapatUlasan: true
+            });
+
+            // Update ulasanCount di produk
+            db.ref('produk/' + produkId).transaction((produk) => {
+                if(produk) {
+                    produk.ulasanCount = (produk.ulasanCount || 0) + 1;
+                }
+                return produk;
+            });
+
+            showToast('✅ Terima kasih atas ulasannya!', 'success');
+            tutupReviewModal();
+            
+            // Kirim notifikasi ke admin
+            const pesanWA = `⭐ ULASAN BARU!\nDari: ${pesanan.nama}\nProduk: ${produkNama}\nRating: ${rating}/5\nUlasan: ${ulasan}`;
+            window.open(`https://wa.me/${OWNER_WA}?text=${encodeURIComponent(pesanWA)}`, '_blank');
+        }
+
+        // ========== LOAD PRODUK ==========
+        function loadProduk() {
+            db.ref('produk').on('value', (snapshot) => {
+                const data = snapshot.val();
+                const container = document.getElementById('produkList');
+                
+                if(!data) {
+                    container.innerHTML = '<p class="text-center col-span-3 text-gray-500">Belum ada produk</p>';
+                    return;
+                }
+
+                let html = '';
+                let totalTerjual = 0;
+
+                Object.keys(data).forEach(key => {
+                    const p = data[key];
+                    totalTerjual += p.terjual || 0;
+
+                    html += `
+                        <div class="bg-white rounded-xl shadow-lg overflow-hidden product-card">
+                            <img src="${p.foto || 'https://via.placeholder.com/300'}" class="w-full h-56 object-cover">
+                            <div class="p-5">
+                                <h3 class="font-bold text-xl mb-2">${p.nama}</h3>
+                                <p class="text-gray-600 mb-3 text-sm">${p.deskripsi}</p>
+                                
+                                <div class="flex items-center mb-3">
+                                    <div class="flex text-yellow-400 mr-2">
+                                        ${Array(5).fill(0).map((_, i) => 
+                                            `<i class="fa-${i < (p.ulasanCount ? 4 : 0) ? 'solid' : 'regular'} fa-star text-sm"></i>`
+                                        ).join('')}
+                                    </div>
+                                    <span class="text-sm text-gray-500">(${p.ulasanCount || 0} ulasan)</span>
+                                </div>
+                                
+                                <div class="flex justify-between items-center mb-4">
+                                    <span class="text-2xl font-bold text-green-600">Rp ${Number(p.harga).toLocaleString()}</span>
+                                    <span class="bg-blue-100 text-blue-800 text-sm px-3 py-1 rounded-full">
+                                        <i class="fas fa-shopping-bag mr-1"></i>${p.terjual || 0} terjual
+                                    </span>
+                                </div>
+                                
+                                <button onclick="bukaOrderModal('${key}')" class="w-full bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 font-semibold">
+                                    <i class="fas fa-shopping-cart mr-1"></i>Beli Sekarang
+                                </button>
+                                
+                                <button onclick="lihatUlasan('${key}', '${p.nama}')" class="w-full mt-3 text-blue-600 text-sm hover:underline">
+                                    <i class="fas fa-comment mr-1"></i>Lihat Semua Ulasan (${p.ulasanCount || 0})
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = html;
+                document.getElementById('totalTerjual').innerHTML = `<i class="fas fa-chart-line mr-1"></i>${totalTerjual} Terjual`;
+            });
+        }
+
+        // ========== LOAD TESTIMONI ==========
+        function loadTestimoni() {
+            db.ref('testimoni').orderByChild('waktu').limitToLast(6).on('value', (snapshot) => {
+                const data = snapshot.val();
+                const container = document.getElementById('testimoniList');
+                
+                if(!data) {
+                    container.innerHTML = '<p class="text-center col-span-3 text-gray-500">Belum ada testimoni</p>';
+                    return;
+                }
+
+                // Convert ke array dan reverse (yang terbaru di atas)
+                const testimonials = Object.keys(data).map(key => ({id: key, ...data[key]})).reverse();
+
+                let html = '';
+                testimonials.forEach(t => {
+                    html += `
+                        <div class="bg-white rounded-xl shadow-md p-5">
+                            <div class="flex items-center mb-3">
+                                <img src="${t.foto || 'https://ui-avatars.com/api/?name=' + encodeURIComponent(t.nama)}" 
+                                     class="w-12 h-12 rounded-full object-cover mr-3 border-2 border-green-200">
+                                <div>
+                                    <p class="font-semibold">${t.nama}</p>
+                                    <div class="flex text-yellow-400">
+                                        ${Array(5).fill(0).map((_, i) => 
+                                            `<i class="fa-${i < t.rating ? 'solid' : 'regular'} fa-star text-xs"></i>`
+                                        ).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="text-gray-600 mb-2">"${t.ulasan}"</p>
+                            <p class="text-xs text-gray-400">
+                                <i class="fas fa-tag mr-1"></i>${t.produk || 'Jamu Herbal'}
+                            </p>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            });
+        }
+
+        // ========== LOAD NOMOR ==========
+        function loadNomor() {
+            db.ref('pengaturan/nomor').on('value', (snapshot) => {
+                const nomor = snapshot.val() || '0851-8798-0564';
+                document.getElementById('nomorKontak').textContent = nomor;
+                
+                const waNumber = nomor.replace(/[^0-9]/g, '');
+                document.querySelectorAll('a[href*="wa.me"]').forEach(el => {
+                    el.href = `https://wa.me/62${waNumber.substring(1)}`;
+                });
+            });
+        }
+
+        // ========== LIHAT ULASAN PER PRODUK ==========
+        function lihatUlasan(produkId, produkNama) {
+            db.ref('testimoni').orderByChild('produkId').equalTo(produkId).once('value', (snapshot) => {
+                const data = snapshot.val();
+                
+                if(!data) {
+                    showToast('Belum ada ulasan untuk produk ini', 'error');
+                    return;
+                }
+
+                let pesan = `⭐ ULASAN UNTUK: ${produkNama}\n\n`;
+                let count = 0;
+                
+                Object.keys(data).forEach(key => {
+                    const t = data[key];
+                    count++;
+                    pesan += `${count}. 👤 ${t.nama}\n`;
+                    pesan += `   ⭐ ${t.rating}/5\n`;
+                    pesan += `   💬 "${t.ulasan}"\n`;
+                    pesan += `   📅 ${new Date(t.waktu).toLocaleDateString('id-ID')}\n`;
+                    pesan += `-------------------\n`;
+                });
+                
+                alert(pesan);
+            });
+        }
+
+        // ========== ADMIN FUNCTIONS ==========
+        function bukaLoginModal() {
+            document.getElementById('adminLoginModal').style.display = 'flex';
+            document.getElementById('adminPassword').value = '';
+            document.getElementById('passwordError').classList.add('hidden');
+        }
+
+        function tutupLoginModal() {
+            document.getElementById('adminLoginModal').style.display = 'none';
+        }
+
+        function cekPassword() {
+            if(document.getElementById('adminPassword').value === ADMIN_PASSWORD) {
+                tutupLoginModal();
+                document.getElementById('hiddenAdminButton').classList.add('hidden');
+                bukaAdminPanel();
+            } else {
+                document.getElementById('passwordError').classList.remove('hidden');
+            }
+        }
+
+        function bukaAdminPanel() {
+            document.getElementById('adminPanelModal').style.display = 'flex';
+            loadAdminData();
+            loadStats();
+        }
+
+        function tutupAdminPanel() {
+            document.getElementById('adminPanelModal').style.display = 'none';
+        }
+
+        function logoutAdmin() {
+            tutupAdminPanel();
+            clickCount = 0;
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.remove('hidden');
+            
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('text-green-600', 'border-green-600');
+                btn.classList.add('text-gray-500');
+            });
+            event.target.classList.remove('text-gray-500');
+            event.target.classList.add('text-green-600', 'border-green-600');
+        }
+
+        function loadAdminData() {
+            // Load produk
+            db.ref('produk').on('value', (snapshot) => {
+                const data = snapshot.val();
+                const container = document.getElementById('adminProdukList');
+                
+                if(!data) {
+                    container.innerHTML = '<p class="text-gray-500">Belum ada produk</p>';
+                    return;
+                }
+
+                let html = '';
+                Object.keys(data).forEach(key => {
+                    const p = data[key];
+                    html += `
+                        <div class="bg-gray-50 p-4 rounded-lg flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold">${p.nama}</p>
+                                <p class="text-sm text-gray-600">Rp ${Number(p.harga).toLocaleString()} | Terjual: ${p.terjual || 0} | Ulasan: ${p.ulasanCount || 0}</p>
+                            </div>
+                            <div>
+                                <button onclick="editProduk('${key}')" class="text-blue-500 mr-2">
+                                    <i class="fas fa-edit"></i>
+                                </button>
+                                <button onclick="hapusProduk('${key}')" class="text-red-500">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            });
+
+            // Load pesanan
+            db.ref('pesanan').orderByChild('waktu').on('value', (snapshot) => {
+                const data = snapshot.val();
+                filterPesanan(data);
+            });
+
+            // Load testimoni
+            db.ref('testimoni').on('value', (snapshot) => {
+                const data = snapshot.val();
+                const container = document.getElementById('adminTestimoniList');
+                
+                if(!data) {
+                    container.innerHTML = '<p class="text-gray-500">Belum ada testimoni</p>';
+                    return;
+                }
+
+                let html = '';
+                Object.keys(data).forEach(key => {
+                    const t = data[key];
+                    html += `
+                        <div class="bg-gray-50 p-4 rounded-lg flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold">${t.nama}</p>
+                                <p class="text-sm text-gray-600">${t.ulasan.substring(0,50)}...</p>
+                                <p class="text-xs text-gray-400">Produk: ${t.produk || '-'} | Rating: ${t.rating}/5</p>
+                            </div>
+                            <button onclick="hapusTestimoni('${key}')" class="text-red-500">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    `;
+                });
+                container.innerHTML = html;
+            });
+        }
+
+        function filterPesanan(data) {
+            const filter = document.getElementById('filterStatus').value;
+            const container = document.getElementById('adminPesananList');
+            
+            if(!data) {
+                container.innerHTML = '<p class="text-gray-500">Belum ada pesanan</p>';
+                return;
+            }
+
+            let html = '';
+            let hasData = false;
+            
+            // Urutkan dari yang terbaru
+            const sortedKeys = Object.keys(data).sort((a, b) => data[b].waktu - data[a].waktu);
+            
+            sortedKeys.forEach(key => {
+                const p = data[key];
+                if(filter === 'all' || p.status === filter) {
+                    hasData = true;
+                    const waktu = new Date(p.waktu).toLocaleString('id-ID');
+                    
+                    const statusColors = {
+                        'pending': { bg: 'bg-yellow-50', border: 'border-yellow-500', text: 'text-yellow-800', badge: 'bg-yellow-100' },
+                        'proses': { bg: 'bg-blue-50', border: 'border-blue-500', text: 'text-blue-800', badge: 'bg-blue-100' },
+                        'dikirim': { bg: 'bg-purple-50', border: 'border-purple-500', text: 'text-purple-800', badge: 'bg-purple-100' },
+                        'selesai': { bg: 'bg-green-50', border: 'border-green-500', text: 'text-green-800', badge: 'bg-green-100' },
+                        'ditolak': { bg: 'bg-red-50', border: 'border-red-500', text: 'text-red-800', badge: 'bg-red-100' }
+                    };
+                    
+                    const colors = statusColors[p.status] || { bg: 'bg-gray-50', border: 'border-gray-500', text: 'text-gray-800', badge: 'bg-gray-100' };
+                    
+                    html += `
+                        <div class="${colors.bg} p-4 rounded-lg border-l-4 ${colors.border}">
+                            <div class="flex flex-col md:flex-row justify-between items-start gap-4">
+                                <div class="flex-1">
+                                    <div class="flex items-center gap-2 mb-2">
+                                        <span class="font-mono text-sm bg-gray-200 px-2 py-1 rounded">${p.kode}</span>
+                                        <span class="px-2 py-1 rounded text-xs font-semibold ${colors.badge} ${colors.text}">
+                                            ${p.status.toUpperCase()}
+                                        </span>
+                                    </div>
+                                    <p class="font-semibold">${p.produkNama} x${p.jumlah}</p>
+                                    <p class="text-sm">👤 ${p.nama}</p>
+                                    <p class="text-sm">📞 ${p.wa}</p>
+                                    <p class="text-sm">📍 ${p.alamat.substring(0,50)}${p.alamat.length > 50 ? '...' : ''}</p>
+                                    <p class="text-sm font-semibold mt-2">💰 Rp ${p.total.toLocaleString()}</p>
+                                    <p class="text-xs text-gray-400 mt-1">${waktu}</p>
+                                </div>
+                                <div class="flex flex-col gap-2 w-full md:w-48">
+                                    <select onchange="updateStatusPesanan('${key}', this.value)" class="border rounded p-2 text-sm">
+                                        <option value="pending" ${p.status === 'pending' ? 'selected' : ''}>⏳ Pending</option>
+                                        <option value="proses" ${p.status === 'proses' ? 'selected' : ''}>⚙️ Diproses</option>
+                                        <option value="dikirim" ${p.status === 'dikirim' ? 'selected' : ''}>📦 Dikirim</option>
+                                        <option value="selesai" ${p.status === 'selesai' ? 'selected' : ''}>✅ Selesai</option>
+                                        <option value="ditolak" ${p.status === 'ditolak' ? 'selected' : ''}>❌ Ditolak</option>
+                                    </select>
+                                    
+                                    <a href="https://wa.me/${p.wa.replace(/[^0-9]/g, '')}" target="_blank" class="bg-green-500 text-white text-center px-3 py-1 rounded text-sm hover:bg-green-600">
+                                        <i class="fab fa-whatsapp mr-1"></i>Chat
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            
+            container.innerHTML = html || '<p class="text-gray-500">Tidak ada pesanan dengan status tersebut</p>';
+        }
+
+        function updateStatusPesanan(id, status) {
+            db.ref('pesanan/' + id).update({ status: status });
+            
+            // Kalau status selesai, tambah counter terjual
+            if(status === 'selesai') {
+                db.ref('pesanan/' + id).once('value', (snapshot) => {
+                    const p = snapshot.val();
+                    db.ref('produk/' + p.produkId).transaction((produk) => {
+                        if(produk) {
+                            produk.terjual = (produk.terjual || 0) + p.jumlah;
+                        }
+                        return produk;
+                    });
+                    
+                    // Kirim notifikasi ke customer
+                    const pesanWA = `✅ Halo ${p.nama}, pesanan kamu dengan ID ${p.kode} sudah SELESAI. Terima kasih sudah berbelanja! 🌿\n\nKasih ulasan di website kami ya!`;
+                    window.open(`https://wa.me/${p.wa.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(pesanWA)}`, '_blank');
+                });
+            }
+            
+            showToast(`Status pesanan diupdate ke ${status}`, 'success');
+        }
+
+        // ========== ADMIN CRUD ==========
+        function tambahProduk() {
+            const nama = prompt("Nama produk:");
+            if(!nama) return;
+            
+            const harga = prompt("Harga produk (angka saja):");
+            if(!harga) return;
+            
+            const deskripsi = prompt("Deskripsi produk:");
+            if(!deskripsi) return;
+            
+            const foto = prompt("URL foto produk (opsional):");
+
+            db.ref('produk').push({
+                nama: nama,
+                harga: parseInt(harga),
+                deskripsi: deskripsi,
+                foto: foto || 'https://via.placeholder.com/300',
+                terjual: 0,
+                ulasanCount: 0
+            }).then(() => showToast('✅ Produk ditambahkan!', 'success'));
+        }
+
+        function editProduk(id) {
+            db.ref('produk/' + id).once('value', (snapshot) => {
+                const p = snapshot.val();
+                
+                const nama = prompt("Nama produk:", p.nama);
+                if(!nama) return;
+                
+                const harga = prompt("Harga produk:", p.harga);
+                if(!harga) return;
+                
+                const deskripsi = prompt("Deskripsi:", p.deskripsi);
+                if(!deskripsi) return;
+                
+                const foto = prompt("URL foto:", p.foto);
+
+                db.ref('produk/' + id).update({
+                    nama: nama,
+                    harga: parseInt(harga),
+                    deskripsi: deskripsi,
+                    foto: foto || p.foto
+                }).then(() => showToast('✅ Produk diupdate!', 'success'));
+            });
+        }
+
+        function hapusProduk(id) {
+            if(confirm("Yakin hapus produk?")) {
+                db.ref('produk/' + id).remove().then(() => showToast('✅ Produk dihapus!', 'success'));
+            }
+        }
+
+        function hapusTestimoni(id) {
+            if(confirm("Yakin hapus testimoni?")) {
+                db.ref('testimoni/' + id).remove().then(() => showToast('✅ Testimoni dihapus!', 'success'));
+            }
+        }
+
+        function simpanPengaturan() {
+            const nomor = document.getElementById('editNomor').value;
+            db.ref('pengaturan').set({ nomor: nomor }).then(() => {
+                showToast('✅ Pengaturan disimpan!', 'success');
+            });
+        }
+
+        function loadStats() {
+            db.ref('produk').once('value', (s) => { 
+                document.getElementById('statProduk').textContent = s.numChildren(); 
+            });
+            
+            db.ref('pesanan').once('value', (s) => { 
+                document.getElementById('statPesanan').textContent = s.numChildren();
+                let total = 0;
+                s.forEach(c => { 
+                    if(c.val().status === 'selesai') {
+                        total += c.val().jumlah || 0; 
+                    }
+                });
+                document.getElementById('statTerjual').textContent = total;
+            });
+            
+            db.ref('testimoni').once('value', (s) => { 
+                document.getElementById('statTestimoni').textContent = s.numChildren(); 
+            });
+        }
+
+        // ========== INIT ==========
+        loadProduk();
+        loadTestimoni();
+        loadNomor();
+    </script>
+</body>
+  </html>
